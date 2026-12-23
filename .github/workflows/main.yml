@@ -2,9 +2,9 @@ name: Tomato Live Backend CI
 
 on:
   push:
-    branches: [ "main", "V2" ]
+    branches: [ "main", "V4" ]
   pull_request:
-    branches: [ "main","V2" ]
+    branches: [ "main","V4" ]
 
 jobs:
   build:
