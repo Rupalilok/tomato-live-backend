@@ -5,11 +5,8 @@ import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
 import org.springframework.web.server.ResponseStatusException;
 
 import com.tomato.entity.Order;
@@ -26,9 +23,93 @@ public class OrderController {
         this.orderRepository = orderRepository;
     }
 
+    // V1 - Create Order
     @PostMapping("/api/orders")
     public ResponseEntity<Map<String, Object>> createOrder(
             @RequestBody(required = false) Map<String, Object> request) {
+
+        String item = validateItem(request);
+
+        Order order = new Order(item, "PLACED");
+
+        Order savedOrder = orderRepository.save(order);
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("id", savedOrder.getId());
+        response.put("item", savedOrder.getItem());
+        response.put("status", savedOrder.getStatus());
+        response.put("message", "Order created successfully");
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    // V1 - Get Order
+    @GetMapping("/api/orders/{id}")
+    public ResponseEntity<Map<String, Object>> getOrder(
+            @PathVariable Long id) {
+
+        return orderRepository.findById(id)
+                .map(order -> {
+
+                    Map<String, Object> response = new HashMap<>();
+
+                    response.put("id", order.getId());
+                    response.put("item", order.getItem());
+                    response.put("status", order.getStatus());
+
+                    return ResponseEntity.ok(response);
+                })
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    // V2 - Update Order
+    @PutMapping("/api/orders/{id}")
+    public ResponseEntity<Map<String, Object>> updateOrder(
+            @PathVariable Long id,
+            @RequestBody(required = false) Map<String, Object> request) {
+
+        String item = validateItem(request);
+
+        return orderRepository.findById(id)
+                .map(order -> {
+
+                    order.setItem(item);
+
+                    Order updatedOrder = orderRepository.save(order);
+
+                    Map<String, Object> response = new HashMap<>();
+
+                    response.put("id", updatedOrder.getId());
+                    response.put("item", updatedOrder.getItem());
+                    response.put("status", updatedOrder.getStatus());
+                    response.put("message", "Order updated successfully");
+
+                    return ResponseEntity.ok(response);
+                })
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    // V2 - Delete Order
+    @DeleteMapping("/api/orders/{id}")
+    public ResponseEntity<Map<String, Object>> deleteOrder(
+            @PathVariable Long id) {
+
+        return orderRepository.findById(id)
+                .map(order -> {
+
+                    orderRepository.delete(order);
+
+                    Map<String, Object> response = new HashMap<>();
+                    response.put("message", "Order deleted successfully");
+                    response.put("id", id);
+
+                    return ResponseEntity.ok(response);
+                })
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    // Common validation
+    private String validateItem(Map<String, Object> request) {
 
         if (request == null ||
                 !request.containsKey("item") ||
@@ -50,34 +131,6 @@ public class OrderController {
             );
         }
 
-        Order order = new Order(item, "PLACED");
-
-        Order savedOrder = orderRepository.save(order);
-
-        Map<String, Object> response = new HashMap<>();
-        response.put("id", savedOrder.getId());
-        response.put("item", savedOrder.getItem());
-        response.put("status", savedOrder.getStatus());
-        response.put("message", "Order created successfully");
-
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
-    }
-
-    @GetMapping("/api/orders/{id}")
-    public ResponseEntity<Map<String, Object>> getOrder(
-            @PathVariable Long id) {
-
-        return orderRepository.findById(id)
-                .map(order -> {
-
-                    Map<String, Object> response = new HashMap<>();
-
-                    response.put("id", order.getId());
-                    response.put("item", order.getItem());
-                    response.put("status", order.getStatus());
-
-                    return ResponseEntity.ok(response);
-                })
-                .orElseGet(() -> ResponseEntity.notFound().build());
+        return item;
     }
 }

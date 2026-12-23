@@ -2,6 +2,8 @@ package com.tomato;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -54,13 +56,56 @@ class OrderControllerTest {
                 .andReturn();
 
         String response = result.getResponse().getContentAsString();
-
         JsonNode json = objectMapper.readTree(response);
-
         long orderId = json.get("id").asLong();
 
         mockMvc.perform(get("/api/orders/" + orderId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.item").value("Burger"));
+    }
+
+    @Test
+    void createAndUpdateOrderShouldReturn200() throws Exception {
+
+        MvcResult result = mockMvc.perform(post("/api/orders")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"item\":\"Pizza\"}"))
+                .andExpect(status().isCreated())
+                .andReturn();
+
+        JsonNode json = objectMapper.readTree(
+                result.getResponse().getContentAsString());
+
+        long orderId = json.get("id").asLong();
+
+        mockMvc.perform(put("/api/orders/" + orderId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"item\":\"Updated Pizza\"}"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/orders/" + orderId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.item").value("Updated Pizza"));
+    }
+
+    @Test
+    void createAndDeleteOrderShouldReturn200() throws Exception {
+
+        MvcResult result = mockMvc.perform(post("/api/orders")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"item\":\"Burger\"}"))
+                .andExpect(status().isCreated())
+                .andReturn();
+
+        JsonNode json = objectMapper.readTree(
+                result.getResponse().getContentAsString());
+
+        long orderId = json.get("id").asLong();
+
+        mockMvc.perform(delete("/api/orders/" + orderId))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/orders/" + orderId))
+                .andExpect(status().isNotFound());
     }
 }
