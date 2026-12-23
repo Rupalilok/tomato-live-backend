@@ -5,6 +5,8 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.JoinColumn;
 
 @Entity
 @Table(name = "orders")
@@ -18,38 +20,43 @@ public class Order {
 
     private String status;
 
-    // Default constructor
+    @ManyToOne
+    @JoinColumn(name = "delivery_partner_id")
+    private DeliveryPartner deliveryPartner;
+
     public Order() {
     }
 
-    // Parameterized constructor
     public Order(String item, String status) {
         this.item = item;
         this.status = status;
     }
 
-    // Getter for id
     public Long getId() {
         return id;
     }
 
-    // Getter for item
     public String getItem() {
         return item;
     }
 
-    // Setter for item
     public void setItem(String item) {
         this.item = item;
     }
 
-    // Getter for status
     public String getStatus() {
         return status;
     }
 
-    // Setter for status
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public DeliveryPartner getDeliveryPartner() {
+        return deliveryPartner;
+    }
+
+    public void setDeliveryPartner(DeliveryPartner deliveryPartner) {
+        this.deliveryPartner = deliveryPartner;
     }
 }

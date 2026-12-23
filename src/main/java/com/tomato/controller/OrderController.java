@@ -11,6 +11,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.tomato.entity.Order;
 import com.tomato.repository.OrderRepository;
+import com.tomato.service.OrderService;
 
 @RestController
 public class OrderController {
@@ -18,9 +19,13 @@ public class OrderController {
     private static final int MAX_ITEM_LENGTH = 50;
 
     private final OrderRepository orderRepository;
+    private final OrderService orderService;
 
-    public OrderController(OrderRepository orderRepository) {
+    public OrderController(
+            OrderRepository orderRepository,
+            OrderService orderService) {
         this.orderRepository = orderRepository;
+        this.orderService = orderService;
     }
 
     // V1 - Create Order
@@ -31,7 +36,6 @@ public class OrderController {
         String item = validateItem(request);
 
         Order order = new Order(item, "PLACED");
-
         Order savedOrder = orderRepository.save(order);
 
         Map<String, Object> response = new HashMap<>();
@@ -52,10 +56,16 @@ public class OrderController {
                 .map(order -> {
 
                     Map<String, Object> response = new HashMap<>();
-
                     response.put("id", order.getId());
                     response.put("item", order.getItem());
                     response.put("status", order.getStatus());
+
+                    if (order.getDeliveryPartner() != null) {
+                        response.put("deliveryPartnerId",
+                                order.getDeliveryPartner().getId());
+                        response.put("deliveryPartnerName",
+                                order.getDeliveryPartner().getName());
+                    }
 
                     return ResponseEntity.ok(response);
                 })
@@ -74,11 +84,9 @@ public class OrderController {
                 .map(order -> {
 
                     order.setItem(item);
-
                     Order updatedOrder = orderRepository.save(order);
 
                     Map<String, Object> response = new HashMap<>();
-
                     response.put("id", updatedOrder.getId());
                     response.put("item", updatedOrder.getItem());
                     response.put("status", updatedOrder.getStatus());
@@ -108,6 +116,26 @@ public class OrderController {
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
+    // V5 - Assign Delivery Partner
+    @PutMapping("/api/orders/{orderId}/assign/{partnerId}")
+    public ResponseEntity<Map<String, Object>> assignDeliveryPartner(
+            @PathVariable Long orderId,
+            @PathVariable Long partnerId) {
+
+        Order order = orderService.assignDeliveryPartner(orderId, partnerId);
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("orderId", order.getId());
+        response.put("item", order.getItem());
+        response.put("deliveryPartnerId",
+                order.getDeliveryPartner().getId());
+        response.put("deliveryPartnerName",
+                order.getDeliveryPartner().getName());
+        response.put("message", "Delivery Partner assigned successfully");
+
+        return ResponseEntity.ok(response);
+    }
+
     // Common validation
     private String validateItem(Map<String, Object> request) {
 
@@ -118,8 +146,7 @@ public class OrderController {
 
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Item name is required"
-            );
+                    "Item name is required");
         }
 
         String item = request.get("item").toString().trim();
@@ -127,8 +154,7 @@ public class OrderController {
         if (item.length() > MAX_ITEM_LENGTH) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Item name cannot exceed 50 characters"
-            );
+                    "Item name cannot exceed 50 characters");
         }
 
         return item;
