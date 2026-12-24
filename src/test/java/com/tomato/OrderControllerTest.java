@@ -3,6 +3,7 @@ package com.tomato;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -136,7 +137,6 @@ class OrderControllerTest {
                 .andExpect(jsonPath("$.deliveryPartnerId").value(partnerId))
                 .andExpect(jsonPath("$.deliveryPartnerName").value("Rahul"));
 
-        // Verify saved assignment using GET API
         mockMvc.perform(get("/api/orders/" + orderId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.deliveryPartnerId").value(partnerId))
@@ -145,7 +145,6 @@ class OrderControllerTest {
 
     @Test
     void assignUnknownOrderShouldReturn404() throws Exception {
-
         mockMvc.perform(put("/api/orders/999999/assign/1"))
                 .andExpect(status().isNotFound());
     }
@@ -166,5 +165,60 @@ class OrderControllerTest {
         mockMvc.perform(put("/api/orders/" + orderId
                 + "/assign/999999"))
                 .andExpect(status().isNotFound());
+    }
+
+    // V6 - Update Order Status
+    @Test
+    void updateOrderStatusShouldReturn200() throws Exception {
+
+        MvcResult result = mockMvc.perform(post("/api/orders")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"item\":\"Pizza\"}"))
+                .andExpect(status().isCreated())
+                .andReturn();
+
+        JsonNode json = objectMapper.readTree(
+                result.getResponse().getContentAsString());
+        long orderId = json.get("id").asLong();
+
+        mockMvc.perform(patch("/api/orders/" + orderId + "/status")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\":\"ACCEPTED\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("ACCEPTED"));
+
+        mockMvc.perform(get("/api/orders/" + orderId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("ACCEPTED"));
+    }
+    @Test
+    void updateOrderStatusWithUnknownOrderShouldReturn404()
+            throws Exception {
+
+        mockMvc.perform(patch("/api/orders/999999/status")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\":\"ACCEPTED\"}"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void updateOrderStatusWithInvalidTransitionShouldReturn400()
+            throws Exception {
+
+        MvcResult result = mockMvc.perform(post("/api/orders")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"item\":\"Pizza\"}"))
+                .andExpect(status().isCreated())
+                .andReturn();
+
+        JsonNode json = objectMapper.readTree(
+                result.getResponse().getContentAsString());
+
+        long orderId = json.get("id").asLong();
+
+        mockMvc.perform(patch("/api/orders/" + orderId + "/status")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\":\"DELIVERED\"}"))
+                .andExpect(status().isBadRequest());
     }
 }

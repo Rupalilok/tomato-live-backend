@@ -136,6 +136,32 @@ public class OrderController {
         return ResponseEntity.ok(response);
     }
 
+    // New - Update Order Status
+    @PatchMapping("/api/orders/{id}/status")
+    public ResponseEntity<Map<String, Object>> updateOrderStatus(
+            @PathVariable Long id,
+            @RequestBody(required = false) Map<String, Object> request) {
+
+        if (request == null || request.get("status") == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Order status is required");
+        }
+
+        String newStatus = request.get("status").toString()
+                .trim().toUpperCase();
+
+        Order order = orderService.updateOrderStatus(id, newStatus);
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("orderId", order.getId());
+        response.put("item", order.getItem());
+        response.put("status", order.getStatus());
+        response.put("message", "Order status updated successfully");
+
+        return ResponseEntity.ok(response);
+    }
+
     // Common validation
     private String validateItem(Map<String, Object> request) {
 

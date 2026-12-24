@@ -35,4 +35,49 @@ public class OrderService {
 
         return orderRepository.save(order);
     }
+
+    // Update order status with valid transitions
+    public Order updateOrderStatus(Long orderId, String newStatus) {
+
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Order not found"));
+
+        String currentStatus = order.getStatus();
+
+        boolean validTransition = false;
+
+        if ("PLACED".equals(currentStatus)
+                && ("ACCEPTED".equals(newStatus)
+                || "CANCELLED".equals(newStatus))) {
+            validTransition = true;
+        }
+
+        else if ("ACCEPTED".equals(currentStatus)
+                && ("READY".equals(newStatus)
+                || "CANCELLED".equals(newStatus))) {
+            validTransition = true;
+        }
+
+        else if ("READY".equals(currentStatus)
+                && ("PICKED_UP".equals(newStatus)
+                || "CANCELLED".equals(newStatus))) {
+            validTransition = true;
+        }
+
+        else if ("PICKED_UP".equals(currentStatus)
+                && "DELIVERED".equals(newStatus)) {
+            validTransition = true;
+        }
+
+        if (!validTransition) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid order status transition");
+        }
+
+        order.setStatus(newStatus);
+
+        return orderRepository.save(order);
+    }
 }
