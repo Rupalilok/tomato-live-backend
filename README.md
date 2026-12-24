@@ -1,11 +1,13 @@
 # Tomato Live – Order Dispatch and Live Tracking Backend
 
 ## Project Overview
+
 Tomato Live is a Java Spring Boot REST API backend project designed to manage customer orders, customers, delivery partners, order assignments, and live delivery tracking.
 
 The project demonstrates REST API development, database integration, input validation, exception handling, security, and automated API testing.
 
 ## Technologies Used
+
 - Java 21
 - Spring Boot 3.5.6
 - Spring Data JPA
@@ -46,6 +48,12 @@ The project demonstrates REST API development, database integration, input valid
 - Handle invalid order IDs.
 - Handle invalid delivery partner IDs.
 
+### V6 – Order Status Management
+- Update order status.
+- Validate order status transitions.
+- Handle invalid status transitions.
+- Return appropriate error responses.
+
 ## API Endpoints
 
 ### 1. Order APIs
@@ -57,6 +65,7 @@ The project demonstrates REST API development, database integration, input valid
 | PUT | /api/orders/{id} |
 | DELETE | /api/orders/{id} |
 | PUT | /api/orders/{orderId}/assign/{partnerId} |
+| PATCH | /api/orders/{id}/status |
 
 ### 2. Customer APIs
 
@@ -91,9 +100,11 @@ The project demonstrates REST API development, database integration, input valid
 ## V5 Assignment Example
 
 **Endpoint:**
+
 `PUT /api/orders/1/assign/1`
 
 **Expected Response:**
+
 ```json
 {
   "orderId": 1,
@@ -104,28 +115,55 @@ The project demonstrates REST API development, database integration, input valid
 }
 ```
 
+## V6 Order Status Update Example
+
+**Endpoint:**
+
+`PATCH /api/orders/1/status`
+
+**Request Body:**
+
+```json
+{
+  "status": "ACCEPTED"
+}
+```
+
+**Expected Response:**
+
+```json
+{
+  "status": "ACCEPTED"
+}
+```
+
 ## Swagger API Documentation
 
 Swagger UI:
+
 http://localhost:8085/swagger-ui/index.html
 
 OpenAPI JSON:
+
 http://localhost:8085/v3/api-docs
 
 ## Automated Testing
 
-JUnit 5, Spring Boot Test, and MockMvc are used for API testing.
+JUnit 5, Spring Boot Test, and MockMvc are used for automated API testing.
 
-**Latest reported test result:**
-- Total tests: 23
+**Latest Local Test Results:**
+
+- Total tests: 26
 - Failures: 0
 - Errors: 0
 - Skipped: 0
-- Build: SUCCESS
+- Maven Build: SUCCESS
 
 ## Continuous Integration
 
 GitHub Actions is configured to run automated Maven tests and build the project.
+
+**Latest GitHub Actions Status:** SUCCESS
 
 ## Database
 
@@ -148,9 +186,15 @@ https://github.com/Rupalilok/tomato-live-backend
 
 ## Project Status
 
-V1 – V5 features implemented.
+- V1 – V6 features implemented.
+- Automated tests configured.
+- 26 local automated tests passed.
+- Maven build successful.
+- GitHub Actions workflow successful.
+- Swagger API documentation configured.
 
-Automated tests and Swagger API documentation configured.
+**Note:** JWT-protected API verification is pending.
 
 ## Author
+
 Rupali Lokhande
