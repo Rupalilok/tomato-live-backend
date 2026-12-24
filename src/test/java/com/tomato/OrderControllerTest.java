@@ -135,6 +135,12 @@ class OrderControllerTest {
                 .andExpect(jsonPath("$.orderId").value(orderId))
                 .andExpect(jsonPath("$.deliveryPartnerId").value(partnerId))
                 .andExpect(jsonPath("$.deliveryPartnerName").value("Rahul"));
+
+        // Verify saved assignment using GET API
+        mockMvc.perform(get("/api/orders/" + orderId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.deliveryPartnerId").value(partnerId))
+                .andExpect(jsonPath("$.deliveryPartnerName").value("Rahul"));
     }
 
     @Test
