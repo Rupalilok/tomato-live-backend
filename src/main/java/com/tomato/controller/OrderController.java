@@ -48,6 +48,11 @@ public class OrderController {
     }
 
     // V1 - Get Order
+ // Get All Orders
+    @GetMapping("/api/orders")
+    public ResponseEntity<?> getAllOrders() {
+        return ResponseEntity.ok(orderRepository.findAll());
+    }
     @GetMapping("/api/orders/{id}")
     public ResponseEntity<Map<String, Object>> getOrder(
             @PathVariable Long id) {
