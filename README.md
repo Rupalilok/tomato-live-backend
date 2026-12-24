@@ -1,91 +1,170 @@
-# Tomato Live Backend
+# Tomato Live – Order Dispatch and Live Tracking Backend
 
 ## Project Overview
-Tomato Live Backend is a Spring Boot REST API project developed using Java.
-It provides APIs to create and retrieve customer orders.
+
+Tomato Live is a Java Spring Boot REST API backend project designed to manage customer orders, delivery partners, order assignments and live delivery tracking.
 
 ## Technologies Used
+
 - Java 21
 - Spring Boot 3.5.6
 - Spring Data JPA
+- Spring Security
 - H2 Database
 - Maven
 - REST API
+- Swagger / OpenAPI
 - Postman
 - JUnit 5
 - MockMvc
+- Git and GitHub
+- GitHub Actions
 
-## Features
-- Create a new order
-- Retrieve order details using Order ID
-- Automatic order ID generation
-- Default order status: PLACED
+## Project Features
+
+### V1 – Order Management
+- Create orders
+- Retrieve order details
+- Update orders
+- Delete orders
 - Input validation
-- Handles invalid and missing order requests
-- Automated API testing
+- Default order status: PLACED
+
+### V2 – Customer Management
+- Create customers
+- Retrieve customer details
+- Update customers
+- Delete customers
+
+### V3 – Delivery Partner Management
+- Create delivery partners
+- Retrieve delivery partner details
+- Update delivery partners
+- Delete delivery partners
+
+### V4 – Live Delivery Tracking
+- Create delivery tracking records
+- Retrieve tracking information
+- Update delivery location coordinates
+- Track delivery status
+- Automatically update timestamp
+
+### V5 – Order and Delivery Partner Assignment
+- Assign delivery partners to orders
+- Retrieve assigned delivery partner details
+- Handle invalid order IDs
+- Handle invalid delivery partner IDs
 
 ## API Endpoints
 
-### 1. Create Order
+### 1. Order APIs
 
-**Method:** POST
+| Method | Endpoint |
+|---|---|
+| POST | /api/orders |
+| GET | /api/orders/{id} |
+| PUT | /api/orders/{id} |
+| DELETE | /api/orders/{id} |
+| PUT | /api/orders/{orderId}/assign/{partnerId} |
+
+### 2. Customer APIs
+
+| Method | Endpoint |
+|---|---|
+| POST | /api/customers |
+| GET | /api/customers |
+| GET | /api/customers/{id} |
+| PUT | /api/customers/{id} |
+| DELETE | /api/customers/{id} |
+
+### 3. Delivery Partner APIs
+
+| Method | Endpoint |
+|---|---|
+| POST | /api/delivery-partners |
+| GET | /api/delivery-partners |
+| GET | /api/delivery-partners/{id} |
+| PUT | /api/delivery-partners/{id} |
+| DELETE | /api/delivery-partners/{id} |
+
+### 4. Delivery Tracking APIs
+
+| Method | Endpoint |
+|---|---|
+| POST | /api/delivery-tracking |
+| GET | /api/delivery-tracking |
+| GET | /api/delivery-tracking/{id} |
+| PUT | /api/delivery-tracking/{id} |
+| DELETE | /api/delivery-tracking/{id} |
+
+## V5 Assignment Example
 
 **Endpoint:**
-`http://localhost:8082/api/orders`
 
-**Request Body:**
+PUT /api/orders/1/assign/1
+
+**Expected Response:**
+
 ```json
 {
-  "item": "Pizza"
+  "orderId": 1,
+  "item": "Tomato",
+  "deliveryPartnerId": 1,
+  "deliveryPartnerName": "Rahul",
+  "message": "Delivery Partner assigned successfully"
 }
 ```
 
-**Expected Status:** 201 Created
+## Swagger API Documentation
 
-### 2. Get Order
+Swagger UI:
 
-**Method:** GET
+http://localhost:8085/swagger-ui/index.html
 
-**Endpoint:**
-`http://localhost:8082/api/orders/1`
+OpenAPI JSON:
 
-**Expected Status:** 200 OK
-
-### 3. Get Invalid Order
-
-**Method:** GET
-
-**Endpoint:**
-`http://localhost:8082/api/orders/9999`
-
-**Expected Status:** 404 Not Found
-
-## Validation
-- Item name is required.
-- Empty item names are not allowed.
-- Maximum item name length is 50 characters.
-- Extra spaces are trimmed.
-
-## Database
-H2 in-memory database is used with Spring Data JPA for storing order details.
-
-Note: Data is reset when the application restarts.
+http://localhost:8085/v3/api-docs
 
 ## Automated Testing
-JUnit tests are implemented using Spring Boot Test and MockMvc.
 
-Test scenarios:
-- Create order successfully.
-- Retrieve an existing order.
-- Verify 404 response for an unknown order.
+- JUnit 5
+- Spring Boot Test
+- MockMvc
+- Controller API tests
+- Validation and error response tests
+
+**Latest test result:**
+- Total tests: 23
+- Failures: 0
+- Errors: 0
+- Skipped: 0
+- Build: SUCCESS
+
+## Continuous Integration
+
+GitHub Actions is configured to run automated Maven tests and build the project.
+
+## Database
+
+H2 in-memory database with Spring Data JPA.
+
+Note: Database data resets when the application restarts, depending on configuration.
 
 ## How to Run
 
-1. Clone or download the project.
+1. Clone the repository.
 2. Open the project in Eclipse.
-3. Run `TomatoLiveBackendApplication.java`.
-4. The application starts on port 8082.
-5. Test APIs using Postman.
+3. Update Maven dependencies.
+4. Run TomatoLiveBackendApplication.java.
+5. Application starts on port 8085.
+6. Access Swagger UI or test APIs using Postman.
+
+## GitHub Repository
+
+https://github.com/Rupalilok/tomato-live-backend
 
 ## Project Status
-Version 1 - Core Order Management API and automated testing.
+
+V1 – V5 implemented.
+
+Automated tests passed and Swagger API documentation configured.
