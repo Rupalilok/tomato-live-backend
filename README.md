@@ -1,16 +1,16 @@
 # Tomato Live – Order Dispatch and Live Tracking Backend
 
 ## Project Overview
+Tomato Live is a Java Spring Boot REST API backend project designed to manage customer orders, customers, delivery partners, order assignments, and live delivery tracking.
 
-Tomato Live is a Java Spring Boot REST API backend project designed to manage customer orders, delivery partners, order assignments and live delivery tracking.
+The project demonstrates REST API development, database integration, input validation, exception handling, security, and automated API testing.
 
 ## Technologies Used
-
 - Java 21
 - Spring Boot 3.5.6
 - Spring Data JPA
 - Spring Security
-- H2 Database
+- H2 In-Memory Database
 - Maven
 - REST API
 - Swagger / OpenAPI
@@ -23,37 +23,28 @@ Tomato Live is a Java Spring Boot REST API backend project designed to manage cu
 ## Project Features
 
 ### V1 – Order Management
-- Create orders
-- Retrieve order details
-- Update orders
-- Delete orders
-- Input validation
-- Default order status: PLACED
+- Create, retrieve, update, and delete orders.
+- Input validation.
+- Automatic order ID generation.
+- Default order status: PLACED.
 
 ### V2 – Customer Management
-- Create customers
-- Retrieve customer details
-- Update customers
-- Delete customers
+- Create, retrieve, update, and delete customers.
 
 ### V3 – Delivery Partner Management
-- Create delivery partners
-- Retrieve delivery partner details
-- Update delivery partners
-- Delete delivery partners
+- Create, retrieve, update, and delete delivery partners.
 
 ### V4 – Live Delivery Tracking
-- Create delivery tracking records
-- Retrieve tracking information
-- Update delivery location coordinates
-- Track delivery status
-- Automatically update timestamp
+- Create and retrieve delivery tracking records.
+- Update delivery location coordinates.
+- Track delivery status.
+- Automatically update timestamps.
 
 ### V5 – Order and Delivery Partner Assignment
-- Assign delivery partners to orders
-- Retrieve assigned delivery partner details
-- Handle invalid order IDs
-- Handle invalid delivery partner IDs
+- Assign delivery partners to orders.
+- Retrieve assigned delivery partner details.
+- Handle invalid order IDs.
+- Handle invalid delivery partner IDs.
 
 ## API Endpoints
 
@@ -100,11 +91,9 @@ Tomato Live is a Java Spring Boot REST API backend project designed to manage cu
 ## V5 Assignment Example
 
 **Endpoint:**
-
-PUT /api/orders/1/assign/1
+`PUT /api/orders/1/assign/1`
 
 **Expected Response:**
-
 ```json
 {
   "orderId": 1,
@@ -118,22 +107,16 @@ PUT /api/orders/1/assign/1
 ## Swagger API Documentation
 
 Swagger UI:
-
 http://localhost:8085/swagger-ui/index.html
 
 OpenAPI JSON:
-
 http://localhost:8085/v3/api-docs
 
 ## Automated Testing
 
-- JUnit 5
-- Spring Boot Test
-- MockMvc
-- Controller API tests
-- Validation and error response tests
+JUnit 5, Spring Boot Test, and MockMvc are used for API testing.
 
-**Latest test result:**
+**Latest reported test result:**
 - Total tests: 23
 - Failures: 0
 - Errors: 0
@@ -146,17 +129,17 @@ GitHub Actions is configured to run automated Maven tests and build the project.
 
 ## Database
 
-H2 in-memory database with Spring Data JPA.
+The application uses an H2 in-memory database with Spring Data JPA.
 
-Note: Database data resets when the application restarts, depending on configuration.
+**Note:** Database records may reset when the application restarts, depending on configuration.
 
 ## How to Run
 
 1. Clone the repository.
-2. Open the project in Eclipse.
+2. Import the project into Eclipse as a Maven project.
 3. Update Maven dependencies.
-4. Run TomatoLiveBackendApplication.java.
-5. Application starts on port 8085.
+4. Run `TomatoLiveBackendApplication.java`.
+5. The application starts on port `8085`.
 6. Access Swagger UI or test APIs using Postman.
 
 ## GitHub Repository
@@ -165,6 +148,9 @@ https://github.com/Rupalilok/tomato-live-backend
 
 ## Project Status
 
-V1 – V5 implemented.
+V1 – V5 features implemented.
 
-Automated tests passed and Swagger API documentation configured.
+Automated tests and Swagger API documentation configured.
+
+## Author
+Rupali Lokhande
