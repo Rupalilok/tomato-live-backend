@@ -15,12 +15,15 @@ public class OrderService {
     private final OrderRepository orderRepository;
     private final DeliveryPartnerRepository deliveryPartnerRepository;
 
-    public OrderService(OrderRepository orderRepository,
+    public OrderService(
+            OrderRepository orderRepository,
             DeliveryPartnerRepository deliveryPartnerRepository) {
+
         this.orderRepository = orderRepository;
         this.deliveryPartnerRepository = deliveryPartnerRepository;
     }
 
+    // Assign Delivery Partner
     public Order assignDeliveryPartner(Long orderId, Long partnerId) {
 
         Order order = orderRepository.findById(orderId)
@@ -36,44 +39,53 @@ public class OrderService {
         return orderRepository.save(order);
     }
 
-    // Update order status with valid transitions
+    // Update Order Status with valid transitions
     public Order updateOrderStatus(Long orderId, String newStatus) {
 
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Order not found"));
 
+        if (newStatus == null || newStatus.trim().isEmpty()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Order status is required");
+        }
+
+        newStatus = newStatus.trim().toUpperCase();
+
         String currentStatus = order.getStatus();
 
         boolean validTransition = false;
 
-        if ("PLACED".equals(currentStatus)
-                && ("ACCEPTED".equals(newStatus)
-                || "CANCELLED".equals(newStatus))) {
-            validTransition = true;
-        }
+        if ("PLACED".equals(currentStatus)) {
 
-        else if ("ACCEPTED".equals(currentStatus)
-                && ("READY".equals(newStatus)
-                || "CANCELLED".equals(newStatus))) {
-            validTransition = true;
-        }
+            validTransition =
+                    "ACCEPTED".equals(newStatus)
+                    || "CANCELLED".equals(newStatus);
 
-        else if ("READY".equals(currentStatus)
-                && ("PICKED_UP".equals(newStatus)
-                || "CANCELLED".equals(newStatus))) {
-            validTransition = true;
-        }
+        } else if ("ACCEPTED".equals(currentStatus)) {
 
-        else if ("PICKED_UP".equals(currentStatus)
-                && "DELIVERED".equals(newStatus)) {
-            validTransition = true;
+            validTransition =
+                    "READY".equals(newStatus)
+                    || "CANCELLED".equals(newStatus);
+
+        } else if ("READY".equals(currentStatus)) {
+
+            validTransition =
+                    "PICKED_UP".equals(newStatus)
+                    || "CANCELLED".equals(newStatus);
+
+        } else if ("PICKED_UP".equals(currentStatus)) {
+
+            validTransition = "DELIVERED".equals(newStatus);
         }
 
         if (!validTransition) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Invalid order status transition");
+                    "Invalid order status transition from "
+                            + currentStatus + " to " + newStatus);
         }
 
         order.setStatus(newStatus);
