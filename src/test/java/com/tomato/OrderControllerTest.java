@@ -9,6 +9,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 
+import java.util.UUID;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -25,6 +27,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 @AutoConfigureMockMvc(addFilters = false)
 class OrderControllerTest {
 
+    private static final String TEST_RUN_ID =
+            UUID.randomUUID().toString();
+
     @Autowired
     private MockMvc mockMvc;
 
@@ -35,14 +40,13 @@ class OrderControllerTest {
             String item, String key) {
 
         return post("/api/orders")
-                .header("Idempotency-Key", key)
+                .header("Idempotency-Key", key + "-" + TEST_RUN_ID)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"item\":\"" + item + "\"}");
     }
 
     @Test
     void createOrderShouldReturn201() throws Exception {
-
         mockMvc.perform(createOrder("Pizza", "test-create-001"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.item").value("Pizza"))
@@ -70,15 +74,55 @@ class OrderControllerTest {
         JsonNode secondJson = objectMapper.readTree(
                 secondResult.getResponse().getContentAsString());
 
-        long secondOrderId = secondJson.get("id").asLong();
+        org.junit.jupiter.api.Assertions.assertEquals(
+                firstOrderId, secondJson.get("id").asLong());
+    }
+
+    @Test
+    void duplicateKeyWithDifferentItemShouldReturnSameOrder()
+            throws Exception {
+
+        String key = "test-different-item-" + TEST_RUN_ID;
+
+        MvcResult firstResult = mockMvc.perform(
+                createOrder("Pizza", key))
+                .andExpect(status().isCreated())
+                .andReturn();
+
+        JsonNode firstJson = objectMapper.readTree(
+                firstResult.getResponse().getContentAsString());
+
+        long firstOrderId = firstJson.get("id").asLong();
+
+        MvcResult secondResult = mockMvc.perform(
+                createOrder("Burger", key))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        JsonNode secondJson = objectMapper.readTree(
+                secondResult.getResponse().getContentAsString());
 
         org.junit.jupiter.api.Assertions.assertEquals(
-                firstOrderId, secondOrderId);
+                firstOrderId, secondJson.get("id").asLong());
+
+        org.junit.jupiter.api.Assertions.assertEquals(
+                "Pizza", secondJson.get("item").asText());
+    }
+
+    @Test
+    void createOrderWithEmptyItemShouldReturn400()
+            throws Exception {
+
+        mockMvc.perform(post("/api/orders")
+                .header("Idempotency-Key",
+                        "test-empty-item-" + TEST_RUN_ID)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"item\":\" \"}"))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
     void getUnknownOrderShouldReturn404() throws Exception {
-
         mockMvc.perform(get("/api/orders/999999"))
                 .andExpect(status().isNotFound());
     }
@@ -117,7 +161,8 @@ class OrderControllerTest {
         mockMvc.perform(put("/api/orders/" + orderId)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"item\":\"Updated Pizza\"}"))
-                .andExpect(status().isOk());
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.item").value("Updated Pizza"));
 
         mockMvc.perform(get("/api/orders/" + orderId))
                 .andExpect(status().isOk())
@@ -144,7 +189,6 @@ class OrderControllerTest {
                 .andExpect(status().isNotFound());
     }
 
-    // V5 - Assign Delivery Partner
     @Test
     void assignDeliveryPartnerShouldReturn200() throws Exception {
 
@@ -184,7 +228,6 @@ class OrderControllerTest {
 
     @Test
     void assignUnknownOrderShouldReturn404() throws Exception {
-
         mockMvc.perform(put("/api/orders/999999/assign/1"))
                 .andExpect(status().isNotFound());
     }
@@ -207,7 +250,6 @@ class OrderControllerTest {
                 .andExpect(status().isNotFound());
     }
 
-    // V6 - Update Order Status
     @Test
     void updateOrderStatusShouldReturn200() throws Exception {
 
@@ -262,7 +304,6 @@ class OrderControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
-    // Complete Order Status Flow Test
     @Test
     void completeOrderStatusFlowShouldWork() throws Exception {
 

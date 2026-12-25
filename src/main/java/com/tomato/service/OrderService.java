@@ -2,6 +2,7 @@ package com.tomato.service;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.tomato.entity.Order;
@@ -24,6 +25,7 @@ public class OrderService {
     }
 
     // Assign Delivery Partner
+    @Transactional
     public Order assignDeliveryPartner(Long orderId, Long partnerId) {
 
         Order order = orderRepository.findById(orderId)
@@ -34,12 +36,19 @@ public class OrderService {
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Delivery Partner not found"));
 
+        if (order.getDeliveryPartner() != null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Delivery Partner already assigned");
+        }
+
         order.setDeliveryPartner(partner);
 
         return orderRepository.save(order);
     }
 
-    // Update Order Status with valid transitions
+    // Update Order Status
+    @Transactional
     public Order updateOrderStatus(Long orderId, String newStatus) {
 
         Order order = orderRepository.findById(orderId)
@@ -52,33 +61,51 @@ public class OrderService {
                     "Order status is required");
         }
 
-        newStatus = newStatus.trim().toUpperCase();
-
         String currentStatus = order.getStatus();
+
+        if (currentStatus == null || currentStatus.trim().isEmpty()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Current order status is missing");
+        }
+
+        currentStatus = currentStatus.trim().toUpperCase();
+        newStatus = newStatus.trim().toUpperCase();
 
         boolean validTransition = false;
 
-        if ("PLACED".equals(currentStatus)) {
+        switch (currentStatus) {
 
-            validTransition =
-                    "ACCEPTED".equals(newStatus)
-                    || "CANCELLED".equals(newStatus);
+            case "PLACED":
+                validTransition =
+                        "ACCEPTED".equals(newStatus)
+                        || "CANCELLED".equals(newStatus);
+                break;
 
-        } else if ("ACCEPTED".equals(currentStatus)) {
+            case "ACCEPTED":
+                validTransition =
+                        "READY".equals(newStatus)
+                        || "CANCELLED".equals(newStatus);
+                break;
 
-            validTransition =
-                    "READY".equals(newStatus)
-                    || "CANCELLED".equals(newStatus);
+            case "READY":
+                validTransition =
+                        "PICKED_UP".equals(newStatus)
+                        || "CANCELLED".equals(newStatus);
+                break;
 
-        } else if ("READY".equals(currentStatus)) {
+            case "PICKED_UP":
+                validTransition = "DELIVERED".equals(newStatus);
+                break;
 
-            validTransition =
-                    "PICKED_UP".equals(newStatus)
-                    || "CANCELLED".equals(newStatus);
+            case "DELIVERED":
+            case "CANCELLED":
+                validTransition = false;
+                break;
 
-        } else if ("PICKED_UP".equals(currentStatus)) {
-
-            validTransition = "DELIVERED".equals(newStatus);
+            default:
+                validTransition = false;
+                break;
         }
 
         if (!validTransition) {

@@ -1,8 +1,10 @@
 package com.tomato.controller;
 
 import java.util.List;
+
 import org.springframework.web.bind.annotation.*;
 
+import com.tomato.dto.ETAResponse;
 import com.tomato.entity.DeliveryTracking;
 import com.tomato.service.DeliveryTrackingService;
 
@@ -17,7 +19,8 @@ public class DeliveryTrackingController {
     }
 
     @PostMapping
-    public DeliveryTracking createTracking(@RequestBody DeliveryTracking tracking) {
+    public DeliveryTracking createTracking(
+            @RequestBody DeliveryTracking tracking) {
         return service.createTracking(tracking);
     }
 
@@ -42,5 +45,11 @@ public class DeliveryTrackingController {
     public String deleteTracking(@PathVariable Long id) {
         service.deleteTracking(id);
         return "Tracking deleted successfully";
+    }
+
+    // Calculate estimated delivery time
+    @GetMapping("/order/{orderId}/eta")
+    public ETAResponse calculateETA(@PathVariable Long orderId) {
+        return service.calculateETA(orderId);
     }
 }

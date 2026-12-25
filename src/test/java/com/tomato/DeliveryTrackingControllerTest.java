@@ -10,12 +10,23 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.tomato.entity.Order;
+import com.tomato.entity.DeliveryPartner;
+import com.tomato.repository.OrderRepository;
+import com.tomato.repository.DeliveryPartnerRepository;
+
 @SpringBootTest
 @AutoConfigureMockMvc(addFilters = false)
 public class DeliveryTrackingControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private OrderRepository orderRepository;
+
+    @Autowired
+    private DeliveryPartnerRepository partnerRepository;
 
     @Test
     public void createTrackingShouldReturn200() throws Exception {
@@ -94,5 +105,39 @@ public class DeliveryTrackingControllerTest {
 
         mockMvc.perform(get("/api/delivery-tracking/" + id))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    public void calculateETAShouldReturn200() throws Exception {
+
+        DeliveryPartner partner = new DeliveryPartner(
+                "Test Rider",
+                "9999999999",
+                "MH27AB1234",
+                "AVAILABLE"
+        );
+
+        partner.setLatitude(17.385);
+        partner.setLongitude(78.486);
+
+        partner = partnerRepository.save(partner);
+
+        Order order = new Order("Pizza", "ASSIGNED");
+
+        order.setDeliveryPartner(partner);
+        order.setDeliveryLatitude(17.400);
+        order.setDeliveryLongitude(78.500);
+
+        order = orderRepository.save(order);
+
+        mockMvc.perform(get(
+                "/api/delivery-tracking/order/"
+                        + order.getId() + "/eta"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.orderId")
+                        .value(order.getId()))
+                .andExpect(jsonPath("$.distanceKm").exists())
+                .andExpect(jsonPath("$.estimatedMinutes").exists())
+                .andExpect(jsonPath("$.estimatedArrivalTime").exists());
     }
 }

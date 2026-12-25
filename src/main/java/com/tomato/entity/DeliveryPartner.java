@@ -1,5 +1,7 @@
 package com.tomato.entity;
 
+import java.time.LocalDateTime;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -18,6 +20,11 @@ public class DeliveryPartner {
     private String phone;
     private String vehicleNumber;
     private String status;
+
+    private Double latitude;
+    private Double longitude;
+
+    private LocalDateTime lastLocationUpdate;
 
     public DeliveryPartner() {
     }
@@ -68,5 +75,29 @@ public class DeliveryPartner {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public Double getLatitude() {
+        return latitude;
+    }
+
+    public void setLatitude(Double latitude) {
+        this.latitude = latitude;
+    }
+
+    public Double getLongitude() {
+        return longitude;
+    }
+
+    public void setLongitude(Double longitude) {
+        this.longitude = longitude;
+    }
+
+    public LocalDateTime getLastLocationUpdate() {
+        return lastLocationUpdate;
+    }
+
+    public void setLastLocationUpdate(LocalDateTime lastLocationUpdate) {
+        this.lastLocationUpdate = lastLocationUpdate;
     }
 }
