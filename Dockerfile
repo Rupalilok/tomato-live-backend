@@ -3,18 +3,25 @@ FROM maven:3.9.9-eclipse-temurin-21 AS build
 
 WORKDIR /app
 
+# Copy Maven configuration
 COPY pom.xml .
+
+# Copy source code
 COPY src ./src
 
-RUN mvn clean package -DskipTests
+# Build Spring Boot application
+RUN mvn -B clean package -DskipTests
 
-# Runtime stage
+# Run stage
 FROM eclipse-temurin:21-jre
 
 WORKDIR /app
 
+# Copy generated JAR
 COPY --from=build /app/target/*.jar app.jar
 
-EXPOSE 8085
+# Application port
+EXPOSE 8080
 
-ENTRYPOINT ["java", "-jar", "app.jar"]
+# Start application
+ENTRYPOINT ["sh", "-c", "java -Dserver.port=${PORT:-8080} -jar app.jar"]
