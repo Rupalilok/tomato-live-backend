@@ -31,6 +31,7 @@ The project demonstrates REST API development, database integration, validation,
 ## Project Features
 
 ### 1. Order Management
+
 - Create, retrieve, update, and delete orders.
 - Input validation.
 - Automatic order ID generation.
@@ -40,15 +41,18 @@ The project demonstrates REST API development, database integration, validation,
 - Store delivery and pickup coordinates.
 
 ### 2. Customer Management
+
 - Create, retrieve, update, and delete customers.
 
 ### 3. Delivery Partner Management
+
 - Create, retrieve, update, and delete delivery partners.
 - Update delivery partner location.
 - Track delivery partner availability.
 - Detect inactive delivery partners and mark them offline.
 
 ### 4. Automated Order Dispatch
+
 - Asynchronous order dispatch.
 - Find the nearest available delivery partner using geographical distance.
 - Create delivery offers.
@@ -57,6 +61,7 @@ The project demonstrates REST API development, database integration, validation,
 - Send offers to the next eligible delivery partner.
 
 ### 5. Live Delivery Tracking
+
 - Create and retrieve delivery tracking records.
 - Update delivery location coordinates.
 - Track delivery status.
@@ -64,11 +69,13 @@ The project demonstrates REST API development, database integration, validation,
 - Broadcast live tracking updates using WebSocket.
 
 ### 6. ETA Calculation
+
 - Calculate distance between delivery partner and destination.
 - Estimate delivery time.
 - Calculate estimated arrival time.
 
 ### 7. Payment Webhook
+
 - Receive payment webhook events.
 - Verify HMAC-SHA256 signatures.
 - Validate webhook timestamps.
@@ -77,6 +84,7 @@ The project demonstrates REST API development, database integration, validation,
 - Update order status after successful payment events.
 
 ### 8. Security
+
 - Spring Security configuration.
 - JWT authentication.
 - Password encryption using BCrypt.
@@ -84,6 +92,7 @@ The project demonstrates REST API development, database integration, validation,
 - Protected API endpoints.
 
 ### 9. Order Status Management
+
 - Update order status.
 - Validate allowed status transitions.
 - Handle invalid status transitions.
@@ -220,15 +229,15 @@ The application supports a dynamic server port through the `PORT` environment va
 
 The application is deployed on Render.
 
-**Live Application:**
+Live Application:
 
 https://tomato-live-backend-qnyp.onrender.com
 
-**Production Swagger UI:**
+Production Swagger UI:
 
 https://tomato-live-backend-qnyp.onrender.com/swagger-ui/index.html
 
-**OpenAPI JSON:**
+OpenAPI JSON:
 
 https://tomato-live-backend-qnyp.onrender.com/v3/api-docs
 
@@ -265,6 +274,19 @@ https://github.com/Rupalilok/tomato-live-backend
 - Payment webhook and duplicate event protection verified.
 - ETA calculation verified.
 - Order lifecycle successfully verified through DELIVERED.
+
+## AI Usage Log
+
+AI tools were used as development assistance during this project.
+
+- ChatGPT was used to understand Spring Boot concepts and implementation approaches.
+- AI assistance was used to troubleshoot compilation errors, API errors, and deployment issues.
+- AI suggestions were used while preparing documentation and test scenarios.
+- The developer reviewed and modified the generated suggestions.
+- The application was built, executed, and tested by the developer.
+- APIs were verified using Swagger UI and the deployed application.
+
+AI was used as an assistance tool. The developer is responsible for the final implementation, testing, and project submission.
 
 ## Author
 
