@@ -26,6 +26,7 @@ The project demonstrates REST API development, database integration, validation,
 - Git and GitHub
 - GitHub Actions
 - Docker
+- Render Cloud Deployment
 
 ## Project Features
 
@@ -36,6 +37,7 @@ The project demonstrates REST API development, database integration, validation,
 - Default order status: PLACED.
 - Order status transition validation.
 - Idempotent order creation using Idempotency-Key.
+- Store delivery and pickup coordinates.
 
 ### 2. Customer Management
 - Create, retrieve, update, and delete customers.
@@ -79,6 +81,7 @@ The project demonstrates REST API development, database integration, validation,
 - JWT authentication.
 - Password encryption using BCrypt.
 - Public authentication and payment webhook routes.
+- Protected API endpoints.
 
 ### 9. Order Status Management
 - Update order status.
@@ -162,20 +165,46 @@ The signed payload is:
 
 `<timestamp>.<raw JSON request body>`
 
-The development secret is configured through an environment variable.
+The webhook secret is configured through the `PAYMENT_WEBHOOK_SECRET` environment variable.
+
+Never expose production webhook secrets in source code or public repositories.
 
 ## Automated Testing
 
 JUnit 5, Mockito, Spring Boot Test, and MockMvc are used for automated testing.
 
-Latest verified local test result:
+Latest verified local automated test results:
 
 - Total tests: 62
 - Failures: 0
 - Errors: 0
 - Maven Build: SUCCESS
 
-These automated test results do not replace live API integration testing.
+## Live API Verification
+
+The following features have been successfully verified using the deployed application and Swagger UI:
+
+- User registration and login.
+- JWT authentication for protected APIs.
+- Order creation and retrieval.
+- Delivery partner creation.
+- Delivery partner assignment.
+- Order delivery location update.
+- ETA calculation.
+- Payment webhook signature verification.
+- Duplicate payment event protection.
+- Payment success updates order status to ACCEPTED.
+- Complete order status lifecycle:
+  - PLACED
+  - ACCEPTED
+  - READY
+  - PICKED_UP
+  - DELIVERED
+
+Example verified ETA result:
+
+- Distance: 2.23 km
+- Estimated delivery time: 6 minutes
 
 ## Continuous Integration
 
@@ -187,30 +216,37 @@ The project includes a Dockerfile for containerized deployment.
 
 The application supports a dynamic server port through the `PORT` environment variable.
 
+## Cloud Deployment
+
+The application is deployed on Render.
+
+**Live Application:**
+
+https://tomato-live-backend-qnyp.onrender.com
+
+**Production Swagger UI:**
+
+https://tomato-live-backend-qnyp.onrender.com/swagger-ui/index.html
+
+**OpenAPI JSON:**
+
+https://tomato-live-backend-qnyp.onrender.com/v3/api-docs
+
 ## Database
 
 The application uses an H2 in-memory database with Spring Data JPA.
 
-Database records may reset when the application restarts.
+Database records may reset when the application restarts or redeploys.
 
 ## How to Run
 
 1. Clone the repository.
 2. Import the project into Eclipse as a Maven project.
 3. Update Maven dependencies.
-4. Run `TomatoLiveBackendApplication.java`.
-5. The application starts on port `8085` by default.
-6. Access Swagger UI or test APIs using Postman.
-
-## Swagger API Documentation
-
-Swagger UI:
-
-`http://localhost:8085/swagger-ui/index.html`
-
-OpenAPI JSON:
-
-`http://localhost:8085/v3/api-docs`
+4. Configure the required environment variables.
+5. Run `TomatoLiveBackendApplication.java`.
+6. The application starts on port `8085` by default.
+7. Access Swagger UI or test APIs using Postman.
 
 ## GitHub Repository
 
@@ -222,9 +258,13 @@ https://github.com/Rupalilok/tomato-live-backend
 - Automated tests configured.
 - Latest verified local automated tests: 62 passed.
 - Maven build successful.
-- Docker deployment configuration added.
-- JWT-protected API and payment webhook runtime verification remain pending.
-- Deployment verification remains pending.
+- Docker configuration completed.
+- GitHub repository updated.
+- Render cloud deployment successful.
+- JWT authentication verified.
+- Payment webhook and duplicate event protection verified.
+- ETA calculation verified.
+- Order lifecycle successfully verified through DELIVERED.
 
 ## Author
 
