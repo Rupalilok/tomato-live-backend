@@ -3,25 +3,35 @@ FROM maven:3.9.9-eclipse-temurin-21 AS build
 
 WORKDIR /app
 
-# Copy Maven configuration
-COPY pom.xml .
+# Configure Google Maven Central mirror
+RUN mkdir -p /root/.m2
 
-# Copy source code
+RUN printf '%s\n' \
+'<settings xmlns="http://maven.apache.org/SETTINGS/1.0.0">' \
+'  <mirrors>' \
+'    <mirror>' \
+'      <id>google-maven-central</id>' \
+'      <name>Google Maven Central Mirror</name>' \
+'      <url>https://maven-central-asia.storage-download.googleapis.com/maven2/</url>' \
+'      <mirrorOf>central</mirrorOf>' \
+'    </mirror>' \
+'  </mirrors>' \
+'</settings>' \
+> /root/.m2/settings.xml
+
+COPY pom.xml .
 COPY src ./src
 
-# Build Spring Boot application
-RUN mvn -B clean package -DskipTests
+# Build application using mirror
+RUN mvn -B -U clean package -DskipTests
 
 # Run stage
 FROM eclipse-temurin:21-jre
 
 WORKDIR /app
 
-# Copy generated JAR
 COPY --from=build /app/target/*.jar app.jar
 
-# Application port
 EXPOSE 8080
 
-# Start application
 ENTRYPOINT ["sh", "-c", "java -Dserver.port=${PORT:-8080} -jar app.jar"]
