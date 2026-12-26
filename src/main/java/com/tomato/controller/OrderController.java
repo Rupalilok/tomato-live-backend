@@ -147,6 +147,28 @@ public class OrderController {
 
         order.setItem(updatedOrder.getItem().trim());
 
+        // Update delivery location
+        if (updatedOrder.getDeliveryLatitude() != null) {
+            order.setDeliveryLatitude(
+                    updatedOrder.getDeliveryLatitude());
+        }
+
+        if (updatedOrder.getDeliveryLongitude() != null) {
+            order.setDeliveryLongitude(
+                    updatedOrder.getDeliveryLongitude());
+        }
+
+        // Update pickup location
+        if (updatedOrder.getPickupLatitude() != null) {
+            order.setPickupLatitude(
+                    updatedOrder.getPickupLatitude());
+        }
+
+        if (updatedOrder.getPickupLongitude() != null) {
+            order.setPickupLongitude(
+                    updatedOrder.getPickupLongitude());
+        }
+
         return ResponseEntity.ok(orderRepository.save(order));
     }
 
