@@ -2,9 +2,9 @@
 
 ## Project Overview
 
-Tomato Live is a Java Spring Boot REST API backend designed to manage customer orders, delivery partners, automated order dispatch, delivery offers, and live delivery tracking.
+Tomato Live is a Java Spring Boot REST API backend designed to manage customer orders, customers, delivery partners, automated order dispatch, delivery offers, payment webhook handling, and live delivery tracking.
 
-The project demonstrates REST API development, database integration, validation, exception handling, authentication, asynchronous processing, real-time communication, payment webhook handling, and automated testing.
+The project demonstrates REST API development, database integration, validation, exception handling, JWT authentication, asynchronous processing, real-time communication, and automated testing.
 
 ## Technologies Used
 
@@ -25,6 +25,7 @@ The project demonstrates REST API development, database integration, validation,
 - HMAC-SHA256
 - Git and GitHub
 - GitHub Actions
+- Docker
 
 ## Project Features
 
@@ -79,7 +80,11 @@ The project demonstrates REST API development, database integration, validation,
 - Password encryption using BCrypt.
 - Public authentication and payment webhook routes.
 
-**Note:** Runtime verification of JWT-protected APIs and payment webhook requests is still pending.
+### 9. Order Status Management
+- Update order status.
+- Validate allowed status transitions.
+- Handle invalid status transitions.
+- Return appropriate error responses.
 
 ## Main API Endpoints
 
@@ -157,34 +162,36 @@ The signed payload is:
 
 `<timestamp>.<raw JSON request body>`
 
-The configured development secret is:
-
-`whsec_aiopen_r2_test`
-
-For production, configure the secret through an environment variable.
+The development secret is configured through an environment variable.
 
 ## Automated Testing
 
 JUnit 5, Mockito, Spring Boot Test, and MockMvc are used for automated testing.
 
-**Latest verified test result:**
+Latest verified local test result:
 
 - Total tests: 62
 - Failures: 0
 - Errors: 0
-- Build: SUCCESS
+- Maven Build: SUCCESS
 
-These are automated test results; live API integration testing is tracked separately.
+These automated test results do not replace live API integration testing.
 
 ## Continuous Integration
 
 GitHub Actions is configured to run Maven tests and build the project.
 
+## Docker Deployment
+
+The project includes a Dockerfile for containerized deployment.
+
+The application supports a dynamic server port through the `PORT` environment variable.
+
 ## Database
 
 The application uses an H2 in-memory database with Spring Data JPA.
 
-Database records may reset when the application restarts, depending on configuration.
+Database records may reset when the application restarts.
 
 ## How to Run
 
@@ -192,7 +199,7 @@ Database records may reset when the application restarts, depending on configura
 2. Import the project into Eclipse as a Maven project.
 3. Update Maven dependencies.
 4. Run `TomatoLiveBackendApplication.java`.
-5. The application starts on port `8085`.
+5. The application starts on port `8085` by default.
 6. Access Swagger UI or test APIs using Postman.
 
 ## Swagger API Documentation
@@ -211,9 +218,13 @@ https://github.com/Rupalilok/tomato-live-backend
 
 ## Project Status
 
-The project includes order management, customer management, delivery partner management, automated dispatch, delivery offers, live tracking, ETA calculation, payment webhook handling, and security configuration.
-
-Automated tests are passing. JWT and payment webhook runtime verification, complete integration testing, and deployment remain pending.
+- V1–V6 project features implemented.
+- Automated tests configured.
+- Latest verified local automated tests: 62 passed.
+- Maven build successful.
+- Docker deployment configuration added.
+- JWT-protected API and payment webhook runtime verification remain pending.
+- Deployment verification remains pending.
 
 ## Author
 
