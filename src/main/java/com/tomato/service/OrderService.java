@@ -2,6 +2,7 @@ package com.tomato.service;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.tomato.entity.Order;
@@ -15,12 +16,16 @@ public class OrderService {
     private final OrderRepository orderRepository;
     private final DeliveryPartnerRepository deliveryPartnerRepository;
 
-    public OrderService(OrderRepository orderRepository,
+    public OrderService(
+            OrderRepository orderRepository,
             DeliveryPartnerRepository deliveryPartnerRepository) {
+
         this.orderRepository = orderRepository;
         this.deliveryPartnerRepository = deliveryPartnerRepository;
     }
 
+    // Assign Delivery Partner
+    @Transactional
     public Order assignDeliveryPartner(Long orderId, Long partnerId) {
 
         Order order = orderRepository.findById(orderId)
@@ -31,49 +36,83 @@ public class OrderService {
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Delivery Partner not found"));
 
+        if (order.getDeliveryPartner() != null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Delivery Partner already assigned");
+        }
+
         order.setDeliveryPartner(partner);
 
         return orderRepository.save(order);
     }
 
-    // Update order status with valid transitions
+    // Update Order Status
+    @Transactional
     public Order updateOrderStatus(Long orderId, String newStatus) {
 
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Order not found"));
 
+        if (newStatus == null || newStatus.trim().isEmpty()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Order status is required");
+        }
+
         String currentStatus = order.getStatus();
+
+        if (currentStatus == null || currentStatus.trim().isEmpty()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Current order status is missing");
+        }
+
+        currentStatus = currentStatus.trim().toUpperCase();
+        newStatus = newStatus.trim().toUpperCase();
 
         boolean validTransition = false;
 
-        if ("PLACED".equals(currentStatus)
-                && ("ACCEPTED".equals(newStatus)
-                || "CANCELLED".equals(newStatus))) {
-            validTransition = true;
-        }
+        switch (currentStatus) {
 
-        else if ("ACCEPTED".equals(currentStatus)
-                && ("READY".equals(newStatus)
-                || "CANCELLED".equals(newStatus))) {
-            validTransition = true;
-        }
+            case "PLACED":
+                validTransition =
+                        "ACCEPTED".equals(newStatus)
+                        || "CANCELLED".equals(newStatus);
+                break;
 
-        else if ("READY".equals(currentStatus)
-                && ("PICKED_UP".equals(newStatus)
-                || "CANCELLED".equals(newStatus))) {
-            validTransition = true;
-        }
+            case "ACCEPTED":
+                validTransition =
+                        "READY".equals(newStatus)
+                        || "CANCELLED".equals(newStatus);
+                break;
 
-        else if ("PICKED_UP".equals(currentStatus)
-                && "DELIVERED".equals(newStatus)) {
-            validTransition = true;
+            case "READY":
+                validTransition =
+                        "PICKED_UP".equals(newStatus)
+                        || "CANCELLED".equals(newStatus);
+                break;
+
+            case "PICKED_UP":
+                validTransition = "DELIVERED".equals(newStatus);
+                break;
+
+            case "DELIVERED":
+            case "CANCELLED":
+                validTransition = false;
+                break;
+
+            default:
+                validTransition = false;
+                break;
         }
 
         if (!validTransition) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Invalid order status transition");
+                    "Invalid order status transition from "
+                            + currentStatus + " to " + newStatus);
         }
 
         order.setStatus(newStatus);

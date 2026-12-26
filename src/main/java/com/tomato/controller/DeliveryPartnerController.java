@@ -39,6 +39,14 @@ public class DeliveryPartnerController {
         return service.updatePartner(id, partner);
     }
 
+    @PutMapping("/{id}/location")
+    public DeliveryPartner updateLocation(
+            @PathVariable Long id,
+            @RequestParam Double latitude,
+            @RequestParam Double longitude) {
+        return service.updateLocation(id, latitude, longitude);
+    }
+
     @DeleteMapping("/{id}")
     public String deletePartner(@PathVariable Long id) {
         service.deletePartner(id);

@@ -2,9 +2,9 @@
 
 ## Project Overview
 
-Tomato Live is a Java Spring Boot REST API backend project designed to manage customer orders, customers, delivery partners, order assignments, and live delivery tracking.
+Tomato Live is a Java Spring Boot REST API backend designed to manage customer orders, customers, delivery partners, automated order dispatch, delivery offers, payment webhook handling, and live delivery tracking.
 
-The project demonstrates REST API development, database integration, input validation, exception handling, security, and automated API testing.
+The project demonstrates REST API development, database integration, validation, exception handling, JWT authentication, asynchronous processing, real-time communication, and automated testing.
 
 ## Technologies Used
 
@@ -12,164 +12,186 @@ The project demonstrates REST API development, database integration, input valid
 - Spring Boot 3.5.6
 - Spring Data JPA
 - Spring Security
+- JWT Authentication
 - H2 In-Memory Database
 - Maven
 - REST API
 - Swagger / OpenAPI
 - Postman
 - JUnit 5
+- Mockito
 - MockMvc
+- WebSocket / STOMP
+- HMAC-SHA256
 - Git and GitHub
 - GitHub Actions
+- Docker
 
 ## Project Features
 
-### V1 – Order Management
+### 1. Order Management
 - Create, retrieve, update, and delete orders.
 - Input validation.
 - Automatic order ID generation.
 - Default order status: PLACED.
+- Order status transition validation.
+- Idempotent order creation using Idempotency-Key.
 
-### V2 – Customer Management
+### 2. Customer Management
 - Create, retrieve, update, and delete customers.
 
-### V3 – Delivery Partner Management
+### 3. Delivery Partner Management
 - Create, retrieve, update, and delete delivery partners.
+- Update delivery partner location.
+- Track delivery partner availability.
+- Detect inactive delivery partners and mark them offline.
 
-### V4 – Live Delivery Tracking
+### 4. Automated Order Dispatch
+- Asynchronous order dispatch.
+- Find the nearest available delivery partner using geographical distance.
+- Create delivery offers.
+- Accept or reject delivery offers.
+- Expire offers automatically.
+- Send offers to the next eligible delivery partner.
+
+### 5. Live Delivery Tracking
 - Create and retrieve delivery tracking records.
 - Update delivery location coordinates.
 - Track delivery status.
 - Automatically update timestamps.
+- Broadcast live tracking updates using WebSocket.
 
-### V5 – Order and Delivery Partner Assignment
-- Assign delivery partners to orders.
-- Retrieve assigned delivery partner details.
-- Handle invalid order IDs.
-- Handle invalid delivery partner IDs.
+### 6. ETA Calculation
+- Calculate distance between delivery partner and destination.
+- Estimate delivery time.
+- Calculate estimated arrival time.
 
-### V6 – Order Status Management
+### 7. Payment Webhook
+- Receive payment webhook events.
+- Verify HMAC-SHA256 signatures.
+- Validate webhook timestamps.
+- Reject invalid signatures.
+- Prevent duplicate event processing using event IDs.
+- Update order status after successful payment events.
+
+### 8. Security
+- Spring Security configuration.
+- JWT authentication.
+- Password encryption using BCrypt.
+- Public authentication and payment webhook routes.
+
+### 9. Order Status Management
 - Update order status.
-- Validate order status transitions.
+- Validate allowed status transitions.
 - Handle invalid status transitions.
 - Return appropriate error responses.
 
-## API Endpoints
+## Main API Endpoints
 
-### 1. Order APIs
-
-| Method | Endpoint |
-|---|---|
-| POST | /api/orders |
-| GET | /api/orders/{id} |
-| PUT | /api/orders/{id} |
-| DELETE | /api/orders/{id} |
-| PUT | /api/orders/{orderId}/assign/{partnerId} |
-| PATCH | /api/orders/{id}/status |
-
-### 2. Customer APIs
+### Order APIs
 
 | Method | Endpoint |
 |---|---|
-| POST | /api/customers |
-| GET | /api/customers |
-| GET | /api/customers/{id} |
-| PUT | /api/customers/{id} |
-| DELETE | /api/customers/{id} |
+| POST | `/api/orders` |
+| GET | `/api/orders` |
+| GET | `/api/orders/{id}` |
+| PUT | `/api/orders/{id}` |
+| DELETE | `/api/orders/{id}` |
+| PUT | `/api/orders/{orderId}/assign/{partnerId}` |
+| PATCH | `/api/orders/{id}/status` |
 
-### 3. Delivery Partner APIs
-
-| Method | Endpoint |
-|---|---|
-| POST | /api/delivery-partners |
-| GET | /api/delivery-partners |
-| GET | /api/delivery-partners/{id} |
-| PUT | /api/delivery-partners/{id} |
-| DELETE | /api/delivery-partners/{id} |
-
-### 4. Delivery Tracking APIs
+### Customer APIs
 
 | Method | Endpoint |
 |---|---|
-| POST | /api/delivery-tracking |
-| GET | /api/delivery-tracking |
-| GET | /api/delivery-tracking/{id} |
-| PUT | /api/delivery-tracking/{id} |
-| DELETE | /api/delivery-tracking/{id} |
+| POST | `/api/customers` |
+| GET | `/api/customers` |
+| GET | `/api/customers/{id}` |
+| PUT | `/api/customers/{id}` |
+| DELETE | `/api/customers/{id}` |
 
-## V5 Assignment Example
+### Delivery Partner APIs
 
-**Endpoint:**
+| Method | Endpoint |
+|---|---|
+| POST | `/api/delivery-partners` |
+| GET | `/api/delivery-partners` |
+| GET | `/api/delivery-partners/{id}` |
+| PUT | `/api/delivery-partners/{id}` |
+| DELETE | `/api/delivery-partners/{id}` |
 
-`PUT /api/orders/1/assign/1`
+### Delivery Tracking APIs
 
-**Expected Response:**
+| Method | Endpoint |
+|---|---|
+| POST | `/api/delivery-tracking` |
+| GET | `/api/delivery-tracking` |
+| GET | `/api/delivery-tracking/{id}` |
+| PUT | `/api/delivery-tracking/{id}` |
+| DELETE | `/api/delivery-tracking/{id}` |
+| GET | `/api/delivery-tracking/order/{orderId}/eta` |
 
-```json
-{
-  "orderId": 1,
-  "item": "Tomato",
-  "deliveryPartnerId": 1,
-  "deliveryPartnerName": "Rahul",
-  "message": "Delivery Partner assigned successfully"
-}
-```
+### Authentication APIs
 
-## V6 Order Status Update Example
+| Method | Endpoint |
+|---|---|
+| POST | `/api/auth/register` |
+| POST | `/api/auth/login` |
 
-**Endpoint:**
+### Payment Webhook API
 
-`PATCH /api/orders/1/status`
+| Method | Endpoint |
+|---|---|
+| POST | `/api/payments/webhook` |
 
-**Request Body:**
+## WebSocket
 
-```json
-{
-  "status": "ACCEPTED"
-}
-```
+- STOMP endpoint: `/ws`
+- Message broker prefix: `/topic`
+- Live order tracking topic: `/topic/order/{orderId}`
 
-**Expected Response:**
+## Payment Webhook Signature
 
-```json
-{
-  "status": "ACCEPTED"
-}
-```
+The payment webhook uses HMAC-SHA256 signature verification.
 
-## Swagger API Documentation
+Expected signature header format:
 
-Swagger UI:
+`X-Signature: t=<timestamp>,v1=<signature>`
 
-http://localhost:8085/swagger-ui/index.html
+The signed payload is:
 
-OpenAPI JSON:
+`<timestamp>.<raw JSON request body>`
 
-http://localhost:8085/v3/api-docs
+The development secret is configured through an environment variable.
 
 ## Automated Testing
 
-JUnit 5, Spring Boot Test, and MockMvc are used for automated API testing.
+JUnit 5, Mockito, Spring Boot Test, and MockMvc are used for automated testing.
 
-**Latest Local Test Results:**
+Latest verified local test result:
 
-- Total tests: 26
+- Total tests: 62
 - Failures: 0
 - Errors: 0
-- Skipped: 0
 - Maven Build: SUCCESS
+
+These automated test results do not replace live API integration testing.
 
 ## Continuous Integration
 
-GitHub Actions is configured to run automated Maven tests and build the project.
+GitHub Actions is configured to run Maven tests and build the project.
 
-**Latest GitHub Actions Status:** SUCCESS
+## Docker Deployment
+
+The project includes a Dockerfile for containerized deployment.
+
+The application supports a dynamic server port through the `PORT` environment variable.
 
 ## Database
 
 The application uses an H2 in-memory database with Spring Data JPA.
 
-**Note:** Database records may reset when the application restarts, depending on configuration.
+Database records may reset when the application restarts.
 
 ## How to Run
 
@@ -177,8 +199,18 @@ The application uses an H2 in-memory database with Spring Data JPA.
 2. Import the project into Eclipse as a Maven project.
 3. Update Maven dependencies.
 4. Run `TomatoLiveBackendApplication.java`.
-5. The application starts on port `8085`.
+5. The application starts on port `8085` by default.
 6. Access Swagger UI or test APIs using Postman.
+
+## Swagger API Documentation
+
+Swagger UI:
+
+`http://localhost:8085/swagger-ui/index.html`
+
+OpenAPI JSON:
+
+`http://localhost:8085/v3/api-docs`
 
 ## GitHub Repository
 
@@ -186,14 +218,13 @@ https://github.com/Rupalilok/tomato-live-backend
 
 ## Project Status
 
-- V1 – V6 features implemented.
+- V1–V6 project features implemented.
 - Automated tests configured.
-- 26 local automated tests passed.
+- Latest verified local automated tests: 62 passed.
 - Maven build successful.
-- GitHub Actions workflow successful.
-- Swagger API documentation configured.
-
-**Note:** JWT-protected API verification is pending.
+- Docker deployment configuration added.
+- JWT-protected API and payment webhook runtime verification remain pending.
+- Deployment verification remains pending.
 
 ## Author
 
